@@ -3,8 +3,8 @@ async function includeHTML() {
     // Get all elements with the include-html attribute
     const includes = document.querySelectorAll('[include-html]');
     
-    // Process each include element
-    for (const element of includes) {
+    // Load them side by side: the header doesn't wait for the footer, nor the footer for it
+    await Promise.all([...includes].map(async (element) => {
       // Get the file path from the include-html attribute
       const filePath = element.getAttribute('include-html');
       
@@ -38,7 +38,7 @@ async function includeHTML() {
         console.error(`Error including HTML: ${error.message}`);
         element.innerHTML = `<p>Error loading content.</p>`;
       }
-    }
+    }));
   }
   
   // Run the include function when the DOM is loaded, then let other scripts know the partials are in place

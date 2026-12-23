@@ -13,6 +13,9 @@ function whenSeen(element, action) {
   }, { threshold: 0.35 }).observe(element);
 }
 
+// A picture that failed to load is passed over rather than shown as a broken image.
+const hasLoaded = (image) => image.complete && image.naturalWidth > 0;
+
 // The hero: one model, Sprue to Done. The finished photo is drawn first; the other four load after it, play
 // through once, and from then on the stage bars show whichever stage is tapped.
 const stageButtons = [...document.querySelectorAll('[data-stage]')];
@@ -25,7 +28,7 @@ function showStage(name) {
     button.classList.toggle('is-current', isCurrent);
     button.setAttribute('aria-pressed', String(isCurrent));
   });
-  stagePhotos.forEach((photo) => photo.classList.toggle('is-shown', photo.dataset.stagePhoto === name));
+  stagePhotos.forEach((photo) => photo.classList.toggle('is-shown', photo.dataset.stagePhoto === name && hasLoaded(photo)));
 }
 
 stageButtons.forEach((button) => {
@@ -50,8 +53,10 @@ if (stagePhotos.length > 0) {
 }
 
 // The hero's iPhone: the app's screens in turn, every three seconds, only while the phone is on screen and the
-// tab is in front. The first screen is the page's own; the rest load after it.
+// tab is in front, until the button beside it pauses them. The first screen is the page's own; the rest load after it.
 const phoneScreens = [...document.querySelectorAll('[data-phone-screen]')];
+const pauseButton = document.querySelector('[data-pause]');
+let isPaused = false;
 
 if (phoneScreens.length > 1) {
   const overlays = phoneScreens.slice(1);
@@ -64,11 +69,13 @@ if (phoneScreens.length > 1) {
     let timer = null;
     let inView = false;
     const advance = () => {
-      current = (current + 1) % phoneScreens.length;
+      do {
+        current = (current + 1) % phoneScreens.length;
+      } while (current !== 0 && hasLoaded(phoneScreens[current]) === false);
       overlays.forEach((screen, i) => screen.classList.toggle('is-shown', i + 1 === current));
     };
     const update = () => {
-      const shouldRun = inView && document.hidden === false;
+      const shouldRun = inView && document.hidden === false && isPaused === false;
       if (shouldRun && timer === null) timer = setInterval(advance, 3000);
       if (shouldRun === false && timer !== null) {
         clearInterval(timer);
@@ -80,14 +87,23 @@ if (phoneScreens.length > 1) {
       update();
     }).observe(phoneScreens[0]);
     document.addEventListener('visibilitychange', update);
+    pauseButton.hidden = false;
+    pauseButton.addEventListener('click', () => {
+      isPaused = isPaused === false;
+      pauseButton.classList.toggle('is-paused', isPaused);
+      pauseButton.setAttribute('aria-label', isPaused ? 'Play the moving pictures' : 'Pause the moving pictures');
+      update();
+    });
   }
 }
 
-// The painting clock counts up from the time it is drawn at, as a running session does.
+// The painting clock counts up from the time it is drawn at, as a running session does, and holds while the page is
+// paused.
 if (reduceMotion === false) {
   document.querySelectorAll('[data-painting-clock]').forEach((paintingClock) => {
     const startedAt = Date.now() - Number(paintingClock.dataset.paintingClock) * 1000;
     setInterval(() => {
+      if (isPaused) return;
       const seconds = Math.floor((Date.now() - startedAt) / 1000);
       const minutes = String(Math.floor(seconds / 60) % 60).padStart(2, '0');
       paintingClock.textContent = `${Math.floor(seconds / 3600)}:${minutes}:${String(seconds % 60).padStart(2, '0')}`;
@@ -95,13 +111,18 @@ if (reduceMotion === false) {
   });
 }
 
-// The photo prompt names whichever stage the selector is moved to.
-document.querySelectorAll('input[name="stage"]').forEach((input) => {
+// The photo prompt, for a kit moved to whichever stage the selector is on. The photo is of the stage being left, so
+// it is that stage's name the shot is stamped with; Sprue has none before it.
+const stageInputs = [...document.querySelectorAll('input[name="stage"]')];
+const stageNames = stageInputs.map((input) => document.querySelector(`label[for="${input.id}"]`).textContent);
+const promptText = document.querySelector('[data-prompt-text]');
+
+stageInputs.forEach((input, i) => {
   input.addEventListener('change', () => {
-    const stage = document.querySelector(`label[for="${input.id}"]`).textContent;
-    document.querySelectorAll('[data-stage-name]').forEach((element) => {
-      element.textContent = stage;
-    });
+    const left = stageNames[i - 1];
+    promptText.textContent = left
+      ? `Moving from ${left} to ${stageNames[i]}. The shot is stamped ${left} and keeps it, wherever the kit goes next.`
+      : `A new kit starts in ${stageNames[i]}. Painting Desk asks when it moves on.`;
   });
 });
 

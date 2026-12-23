@@ -14,7 +14,7 @@
 
 # Universal links, if the app adopts them (SPEC.md §11.4): the association file must be JSON
 [[headers]]
-  for = "/.well-known/*"
+  for = "/.well-known/apple-app-site-association"
   [headers.values]
     Content-Type = "application/json"
 
