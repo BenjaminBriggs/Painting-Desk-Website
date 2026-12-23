@@ -8,6 +8,7 @@ Developer:     Benjamin Briggs
 Platforms:     iPhone, iPad, Mac and Apple Vision Pro
 Requires:      iOS 27, iPadOS 27, macOS 27 or visionOS 27
 Availability:  On the App Store: https://apps.apple.com/app/painting-desk-mini-tracker/id6818069473
+Price:         Free; optional tips unlock nothing
 Languages:     English
 Website:       https://paintingdesk.app
 Press:         press@paintingdesk.app
@@ -27,7 +28,7 @@ FULL DESCRIPTION
 
 Painting Desk is a tracker for miniature painters, built for iPhone, iPad, Mac and Apple Vision Pro.
 
-Every model a painter owns goes on the shelf: the backlog, the pile of shame, all of it, sorted by stage from Sprue to Done. The few they're painting now go on the desk, where each kit counts the days it has sat there. A kit moves to its next stage in two taps, and Painting Desk offers to take a photo on the way, stamped with that stage. Finished kits land on the Showcase with their best photos.
+Every model a painter owns goes on the shelf: the backlog, the pile of shame, all of it, sorted by stage from Sprue to Done. The few they're painting now go on the desk, where each kit counts the days it has sat there. A kit moves to its next stage in two taps, and Painting Desk offers to take a photo first, stamped with the stage it is leaving. Finished kits land on the Showcase with their best photos.
 
 The paint rack holds every pot they own, from a catalogue of over 4,700 paints across ten brands. Paints go on by ticking them off brand by brand, by searching, from a spreadsheet, or on iPhone and iPad by scanning the pots with the camera. Each pot shows how much is left, and Painting Desk says when the last one is running low.
 
@@ -54,11 +55,11 @@ KEY FEATURES
 
 TEN MINUTES WITH PAINTING DESK
 
-1. Add a kit. On the Desk, tap + and give it a name. Add 1 to Sprue puts it on the shelf; open the shelf and choose Put on the desk.
-2. Move it on a stage. Open the kit and move its stage from Sprue to Built. Painting Desk asks "Photo before you move on?", and the photo is stamped Built.
+1. Add a kit. On the Desk, tap + and give it a name. Add to Sprue puts it on the shelf; open the shelf, touch and hold the kit and choose Put on the desk.
+2. Move it on a stage. Open the kit and move its stage from Sprue to Built. Painting Desk asks "Photo before you move on?", and the photo is stamped Sprue, the stage the kit is leaving.
 3. Fill the rack. On Paints, tap + to add paints: search by name, tick pots off brand by brand, or on iPhone and iPad scan them with the camera.
-4. Build a ramp. Open any paint and choose Open in Studio. Switch between Ramp, the harmonies and Substitutes, and drag Hue shift to zero to see what it does.
-5. Paint, then finish. On a kit, tap the timer to start painting; the clock runs as a Live Activity. When the kit is done, Finish model on the clock moves it to Done, and it lands on the Showcase.
+4. Build a ramp. Open any paint and choose Open in Studio. Switch between Ramp, the harmonies and Substitutes, then open Shift and drag Hue to zero to see what it does.
+5. Paint, then finish. On a kit, tap the timer to start painting; the clock runs as a Live Activity. Next stage on the clock takes the kit as far as In Progress; from there Finish model moves it to Done, and it lands on the Showcase.
 
 There's nothing to unlock: every feature is there from the first launch. Painting Desk is on the App Store at https://apps.apple.com/app/painting-desk-mini-tracker/id6818069473
 
