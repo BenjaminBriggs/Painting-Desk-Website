@@ -20,6 +20,68 @@
   --peg-hole: #C3C3BE;
 }
 
+/* ---------- Before Tailwind, or without it ---------- */
+
+/* Tailwind arrives by script (SPEC.md §6). With scripts off or its CDN out of reach these keep a page readable: type,
+   ground, and icons and pictures at a sensible size. :where() weighs nothing, so every utility class still wins. */
+:where(body) {
+  margin: 0;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+:where(svg) {
+  width: 3rem;
+  height: 3rem;
+}
+
+:where(img) {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Every list here draws its own mark, or none. */
+:where(ul) {
+  padding: 0;
+  list-style: none;
+}
+
+/* The links the header and footer would have carried. */
+.no-script {
+  padding: 1rem;
+  border-bottom: 1px solid rgb(var(--rule));
+}
+
+/* The header comes by fetch; holding its height keeps the page from dropping when it lands. The attribute goes with
+   the arrival, and the wrapper with it, or the header would have nothing to stick to. */
+[include-html="/includes/header.html"] {
+  display: block;
+  min-height: 65px;
+}
+
+/* Past the header with one Tab, for a keyboard or a screen reader. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 0.6rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+  font-size: 0.9375rem;
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-5rem);
+}
+
+main {
+  scroll-margin-top: 5rem;
+}
+
 /* ---------- Type ---------- */
 
 /* Section label: 12px caps, tracked, muted. .eyebrow-accent is the store boards' small line. */
@@ -166,6 +228,8 @@
   background-size: 16px 16px;
   background-position: 8px 8px;
   box-shadow: inset 0 2px 0 rgb(var(--ink) / 0.06);
+  /* The accent as text a step deeper: the wall is darker than paper, and the usual one reads at 4.1:1 on it. */
+  --accent: 158 56 27;
 }
 
 /* ---------- The shelf: pots standing on rails, a serif name under each ---------- */
@@ -244,7 +308,8 @@
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-@media (min-width: 640px) {
+/* Roomier where the column is: from 768px the section is two columns, too narrow for it until 900. */
+@media (min-width: 640px) and (max-width: 767px), (min-width: 900px) {
   .selector label {
     padding: 0 0.7rem;
     font-size: 0.6875rem;
@@ -307,8 +372,8 @@
   width: 0.55rem;
   height: 0.55rem;
   margin-top: 0.45rem;
-  border-right: 1.6px solid rgb(var(--faint));
-  border-bottom: 1.6px solid rgb(var(--faint));
+  border-right: 1.6px solid rgb(var(--muted));
+  border-bottom: 1.6px solid rgb(var(--muted));
   transform: rotate(45deg);
   transition: transform 0.2s ease;
 }
@@ -316,6 +381,18 @@
 .faq details[open] summary::after {
   transform: rotate(225deg);
   margin-top: 0.7rem;
+}
+
+/* The smallest phones, and a page zoomed to 400%: the selector and the preset pots give a little to fit. */
+@media (max-width: 359px) {
+  .selector label {
+    padding: 0 0.3rem;
+  }
+
+  .preset .pot {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
 }
 
 /* ---------- The colour tool ---------- */
@@ -376,7 +453,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 999px;
-  border: 1.6px dashed rgb(var(--faint));
+  border: 1.6px dashed rgb(var(--muted));
   background:
     linear-gradient(rgb(var(--muted)), rgb(var(--muted))) center / 0.9rem 1.6px no-repeat,
     linear-gradient(rgb(var(--muted)), rgb(var(--muted))) center / 1.6px 0.9rem no-repeat;
@@ -423,7 +500,8 @@
 }
 
 /* ΔE as one piece (DeltaEBadge): the number in a rounded rect filled with its band's colour. Done's green for close,
-   In Progress's ochre for near, the accent fill for different; fixed fills, so the light numeral holds on all three. */
+   In Progress's ochre for near, the accent fill for different. The numeral is the app's light one, but white on the
+   accent, where that one falls short of 4.5:1. */
 .delta-e {
   flex: none;
   min-width: 52px;
@@ -447,6 +525,7 @@
 
 .delta-e.is-different {
   background: rgb(var(--accent-fill));
+  color: #FFFFFF;
 }
 
 /* The ramp's shift per step (the app's Shift group): ink sliders. */
@@ -507,25 +586,41 @@ a.sample-hint:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* A stack of pictures, one shown at a time. The one coming in fades over the one going out, which stays solid until
+   it is covered; fading both would show whatever is beneath the stack through them. */
+.stage-photo,
+.phone-screen {
   opacity: 0;
+  transition: opacity 0s 0.6s;
+}
+
+.stage-photo.is-shown,
+.phone-screen.is-shown {
+  z-index: 1;
+  opacity: 1;
   transition: opacity 0.6s ease;
 }
 
-.stage-photo.is-shown {
-  opacity: 1;
+/* Back to the picture at the bottom of the stack: nothing comes in over the last one, so it fades itself. */
+.kit-photo:not(:has(.is-shown)) .stage-photo,
+.device-screen:not(:has(.is-shown)) .phone-screen {
+  transition: opacity 0.6s ease;
 }
 
-/* The stages under the photo, as five bars: the current one in ink. The stamp on the photo names it; each bar
-   shows its stage when tapped, and says its name to a screen reader. */
+/* The stages under the photo, as five bars: the current one in ink. Each bar shows its stage when tapped, and says
+   its name to a screen reader. 24px tall to tap; the margin gives back what the row has no room for. */
 .stage-row {
   display: flex;
   gap: 4px;
+  margin-block: -4px;
 }
 
 .stage-row button {
   position: relative;
   flex: 1;
-  height: 16px;
+  height: 24px;
 }
 
 .stage-row button::before {
@@ -573,10 +668,14 @@ a.sample-hint:hover {
 
   .preset .pot,
   .preset::after,
-  .stage-photo,
-  .phone-screen,
   [data-bars] .bar {
     transition: none;
+  }
+
+  /* Over the longer selectors that stack them, too. */
+  .stage-photo,
+  .phone-screen {
+    transition: none !important;
   }
 }
 
@@ -610,6 +709,7 @@ a.sample-hint:hover {
 
 .device-screen {
   position: relative;
+  isolation: isolate;
   margin: 3.5%;
   overflow: hidden;
   border-radius: 12% / 5.6%;
@@ -621,16 +721,10 @@ a.sample-hint:hover {
   height: auto;
 }
 
-/* The app's screens stacked in the frame, faded between in turn. */
+/* The app's screens stacked in the frame, faded between in turn (with .stage-photo, above). */
 .phone-screen {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-
-.phone-screen.is-shown {
-  opacity: 1;
 }
 
 /* The Dynamic Island, over the status bar the capture leaves room for. */
@@ -706,6 +800,7 @@ a.sample-hint:hover {
    on the plinth strip. */
 .kit-photo {
   position: relative;
+  isolation: isolate;
   aspect-ratio: 1;
   overflow: hidden;
   border-bottom: 0.6em solid rgb(var(--plinth));
@@ -718,6 +813,12 @@ a.sample-hint:hover {
   height: 100%;
   object-fit: cover;
   object-position: 50% 50%;
+}
+
+/* The hint and the sampled drop stay over whichever stage is showing. */
+.kit-photo > .sample-hint,
+.kit-photo > .sample-drop {
+  z-index: 2;
 }
 
 .kit-body {
@@ -734,11 +835,55 @@ a.sample-hint:hover {
   top: 3em;
 }
 
+/* Pause, at the phone's foot: small, and the only control in the hero that is not part of a picture. */
+.stage-pause {
+  position: absolute;
+  z-index: 2;
+  right: calc(50% + 2em);
+  bottom: 0.8em;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--plinth));
+  background: rgb(var(--card));
+  color: rgb(var(--ink));
+}
+
+.stage-pause[hidden] {
+  display: none;
+}
+
+.stage-pause:hover {
+  border-color: rgb(var(--faint));
+}
+
+.stage-pause:focus-visible {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 2px;
+}
+
+.stage-pause .when-paused,
+.stage-pause.is-paused .when-playing {
+  display: none;
+}
+
+.stage-pause.is-paused .when-paused {
+  display: inline;
+}
+
 .stage-card {
   display: none;
   z-index: 1;
   padding: 1em 1.15em;
   box-shadow: 0 18px 40px -22px rgb(28 37 26 / 0.4);
+}
+
+@media (max-width: 359px) {
+  .hero-stage {
+    font-size: 11px;
+  }
 }
 
 @media (min-width: 640px) {
@@ -759,6 +904,11 @@ a.sample-hint:hover {
     left: 50%;
     top: 0;
     transform: translateX(-50%);
+  }
+
+  .stage-pause {
+    right: calc(50% + 9.5em);
+    bottom: 1.4em;
   }
 
   .stage-card {

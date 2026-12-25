@@ -1,4 +1,4 @@
-// The landing page's colour tool: the app's ramp (ColourEngine and Studio/RampSection in ../Plinth), matched against the
+// The landing page's colour tool: the app's ramp (ColourEngine and Studio/Ramp in ../Plinth), matched against the
 // catalogue in /data/paints.json (built by tools/paints.py). Same maths and thresholds as the app, so what a
 // visitor sees here is what the app would answer from the same paints.
 
@@ -8,6 +8,7 @@ const CLOSE = 2; // ColourEngine.closeThreshold
 const NEAR = 5; // ColourEngine.nearThreshold
 const COOL_HUE = 264; // OKLCH blue
 const WARM_HUE = 80; // OKLCH yellow
+const NEUTRAL_CHROMA = 0.035; // ColourOrder.neutralChroma: below it a colour's hue is rounding noise
 
 // ---------- OKLab, as Lab.swift ----------
 
@@ -30,27 +31,66 @@ const distance = (x, y) => Math.hypot(x.l - y.l, x.a - y.a, x.b - y.b) * 100;
 
 // ---------- The ramp, as ColourEngine.swift ----------
 
-function towards(from, target) {
-  let delta = (target - from) % 360;
-  if (delta > 180) delta -= 360;
-  if (delta < -180) delta += 360;
-  return delta >= 0 ? 1 : -1;
+function toLinearRGB({ l, a, b }) {
+  const long = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const medium = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const short = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
+    -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
+    -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
+  ];
+}
+
+const isInGamut = (lab) => toLinearRGB(lab).every((channel) => channel >= -0.000001 && channel <= 1.000001);
+
+function toHex(lab) {
+  return toLinearRGB(lab).map((channel) => {
+    const v = Math.min(Math.max(channel, 0), 1);
+    const encoded = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+    return Math.round(encoded * 255).toString(16).padStart(2, '0');
+  }).join('');
+}
+
+// A generated colour as a screen draws it (Lab.drawn): where sRGB can't hold it, less chroma at the same lightness and
+// hue, then the value its hex gives back.
+function drawn({ l, c, h }) {
+  let chroma = c;
+  if (isInGamut(fromLCH({ l, c, h })) === false) {
+    let tooMuch = c;
+    chroma = 0;
+    for (let i = 0; i < 20; i++) {
+      const middle = (chroma + tooMuch) / 2;
+      if (isInGamut(fromLCH({ l, c: middle, h }))) chroma = middle;
+      else tooMuch = middle;
+    }
+  }
+  return hexToLab(toHex(fromLCH({ l, c: chroma, h })));
+}
+
+// The base's hue turned towards a target by the shorter way round, and never past it. A grey has no hue to turn, so it
+// takes the target itself.
+function turned({ c, h }, degrees, target) {
+  if (c < NEUTRAL_CHROMA) return target;
+  let arc = (target - h) % 360;
+  if (arc > 180) arc -= 360;
+  if (arc < -180) arc += 360;
+  return h + Math.sign(arc) * Math.min(degrees, Math.abs(arc));
 }
 
 // Darkest first, the base in the middle, lightest last. Settings as RampSettings: steps either side, and per step
 // lightness (OKLab L), chroma, and degrees of hue towards cool for shadows and warm for highlights.
 function ramp(base, settings) {
-  const { l, c, h } = toLCH(base);
-  const cool = towards(h, COOL_HUE);
-  const warm = towards(h, WARM_HUE);
+  const from = toLCH(base);
+  const { l, c } = from;
   const { shadows, highlights, lStep, cStep, hueShift } = settings;
   const steps = [];
   for (let k = shadows; k >= 1; k--) {
-    steps.push({ title: `Shadow ${k}`, lab: fromLCH({ l: Math.max(0, l - lStep * k), c: Math.min(0.4, c + cStep * k), h: h + cool * hueShift * k }) });
+    steps.push({ title: `Shadow ${k}`, lab: drawn({ l: Math.max(0, l - lStep * k), c: Math.min(0.4, c + cStep * k), h: turned(from, hueShift * k, COOL_HUE) }) });
   }
   steps.push({ title: 'Base', lab: base, isBase: true });
   for (let k = 1; k <= highlights; k++) {
-    steps.push({ title: `Highlight ${k}`, lab: fromLCH({ l: Math.min(1, l + lStep * k), c: Math.max(0, c - cStep * k), h: h + warm * hueShift * k }) });
+    steps.push({ title: `Highlight ${k}`, lab: drawn({ l: Math.min(1, l + lStep * k), c: Math.max(0, c - cStep * k), h: turned(from, hueShift * k, WARM_HUE) }) });
   }
   return steps;
 }
@@ -62,6 +102,7 @@ let catalogue = null;
 async function loadCatalogue() {
   if (catalogue) return catalogue;
   const response = await fetch('/data/paints.json');
+  if (response.ok === false) throw new Error(`paints.json: ${response.status}`);
   const { ranges, paints } = await response.json();
   catalogue = paints.map(([range, name, hex]) => {
     const [brand, rangeName, shape, cap] = ranges[range];
@@ -83,7 +124,11 @@ function nearest(lab) {
   return { paint: best, deltaE: bestDistance };
 }
 
-const band = (deltaE) => (deltaE < CLOSE ? 'Close' : deltaE < NEAR ? 'Near' : 'Different');
+// From the number as the badge shows it, to one decimal: a "2.0" is never called close.
+function band(deltaE) {
+  const shown = Number(deltaE.toFixed(1));
+  return shown < CLOSE ? 'Close' : shown < NEAR ? 'Near' : 'Different';
+}
 
 // ---------- Markup, the same as the rows drawn into the page ----------
 
@@ -115,7 +160,9 @@ function row(step, match, index, animate) {
 if (colourTool) {
   const header = colourTool.querySelector('[data-colour-base]');
   const rows = colourTool.querySelector('[data-colour-rows]');
+  const summary = colourTool.querySelector('[data-colour-summary]');
   const presets = document.querySelectorAll('[data-preset]');
+  const pickers = document.querySelectorAll('[data-any-colour]');
 
   // The base is a paint from a preset, or a bare colour from a picker or the photo. The settings start at the app's
   // defaults; the page moves only the shift, always two steps either side.
@@ -127,18 +174,40 @@ if (colourTool) {
       ? pot(base.paint, 'w-[2.875rem] h-[2.875rem] flex-none')
       : `<span class="flex-none w-[2.875rem] h-[2.875rem] rounded-[3px] border border-border" style="background:#${base.hex}"></span>`;
     header.innerHTML = `${leading}<div class="min-w-0"><p class="font-serif text-[1.3125rem] leading-tight truncate">${escapeHTML(base.title)}</p><p class="meta truncate">${escapeHTML(base.meta)}</p></div>`;
+    // Both pickers open on the base, whichever way it was chosen.
+    const value = `#${(base.paint ?? base).hex.toLowerCase()}`;
+    pickers.forEach((picker) => {
+      if (picker.value !== value) picker.value = value;
+    });
   }
 
-  // Rows arrive one after another for a new base; a setting moved redraws them in place, or a slider would replay
-  // the arrival on every frame.
+  // A screen reader hears the ramp once, when it has settled, not every row on every step of a slider.
+  let announcement = null;
+  function announce(text) {
+    clearTimeout(announcement);
+    announcement = setTimeout(() => { summary.textContent = text; }, 700);
+  }
+
+  // Rows arrive one after another for a new base; a setting moved, or a picker dragged, redraws them in place, or it
+  // would replay the arrival on every frame.
   async function draw(animate) {
+    try {
+      await loadCatalogue();
+    } catch {
+      // Nothing to match against: say so, rather than leave another colour's ramp under this one's name.
+      const problem = 'The paints didn\'t load. Check your connection and choose the colour again.';
+      drawHeader();
+      rows.innerHTML = `<li class="py-6 text-sm text-muted">${problem}</li>`;
+      announce(problem);
+      return;
+    }
     drawHeader();
-    await loadCatalogue();
     const lab = base.paint ? base.paint.lab : hexToLab(base.hex);
     // A preset is in the catalogue, so the library answers its base with itself.
-    rows.innerHTML = ramp(lab, settings)
-      .map((step, i) => row(step, step.isBase && base.paint ? { paint: base.paint, deltaE: 0 } : nearest(step.lab), i, animate))
-      .join('');
+    const answers = ramp(lab, settings)
+      .map((step) => ({ step, match: step.isBase && base.paint ? { paint: base.paint, deltaE: 0 } : nearest(step.lab) }));
+    rows.innerHTML = answers.map(({ step, match }, i) => row(step, match, i, animate)).join('');
+    announce(`${base.title}. ${answers.map(({ step, match }) => `${step.title}: ${match.paint.name}, ${band(match.deltaE).toLowerCase()}`).join('. ')}.`);
   }
 
   // ---------- The shift per step, as RampToolbar's Shift group ----------
@@ -155,6 +224,7 @@ if (colourTool) {
     slider.addEventListener('input', () => {
       settings[key] = Number(slider.value);
       colourTool.querySelector(`[data-shift-value="${key}"]`).textContent = shown[key]();
+      slider.setAttribute('aria-valuetext', shown[key]());
       draw(false);
     });
   });
@@ -169,17 +239,17 @@ if (colourTool) {
     draw(true);
   }
 
-  function chooseColour(hex, meta) {
+  function chooseColour(hex, meta, animate) {
     presets.forEach((other) => other.setAttribute('aria-pressed', 'false'));
     base = { hex, title: meta === 'Sampled from the photo' ? 'From the photo' : 'Your colour', meta: `#${hex} · ${meta}` };
-    draw(true);
+    draw(animate);
   }
 
   presets.forEach((button) => button.addEventListener('click', () => choosePreset(button)));
 
-  // The picker beside the shelf, and Change on the tool's base row.
-  document.querySelectorAll('[data-any-colour]').forEach((picker) => {
-    picker.addEventListener('input', () => chooseColour(picker.value.slice(1).toUpperCase(), 'Picked'));
+  // The picker beside the shelf, and Change on the tool's base row. Each reports every colour it is dragged through.
+  pickers.forEach((picker) => {
+    picker.addEventListener('input', () => chooseColour(picker.value.slice(1).toUpperCase(), 'Picked', false));
   });
 
   // The page draws Orange Rust's ramp already; start from the same preset.
@@ -187,10 +257,11 @@ if (colourTool) {
   const { name, brand, range, hex, shape, cap } = first.dataset;
   base = { paint: { name, brand, range, hex, shape, cap, lab: hexToLab(hex) }, title: name, meta: `${brand} · ${range}` };
 
-  // Fetch the catalogue before anyone reaches the tool, not on their first tap.
+  // Fetch the catalogue before anyone reaches the tool, not on their first tap. If it fails here the first tap tries
+  // again, and says so if that fails too.
   new IntersectionObserver((entries, observer) => {
     if (entries.some((entry) => entry.isIntersecting)) {
-      loadCatalogue();
+      loadCatalogue().catch(() => {});
       observer.disconnect();
     }
   }, { rootMargin: '800px' }).observe(colourTool);
@@ -216,8 +287,10 @@ if (colourTool) {
     const offsetY = (bounds.height - photo.naturalHeight * scale) * positionY;
     const x = Math.round((event.clientX - bounds.left - offsetX) / scale);
     const y = Math.round((event.clientY - bounds.top - offsetY) / scale);
-    const radius = 7;
-    const { data } = context.getImageData(Math.max(0, x - radius), Math.max(0, y - radius), radius * 2 + 1, radius * 2 + 1);
+    // Kept inside the photo: past its edge the canvas is transparent black, which would darken the average.
+    const size = 15;
+    const inside = (centre, length) => Math.min(Math.max(0, centre - (size - 1) / 2), length - size);
+    const { data } = context.getImageData(inside(x, canvas.width), inside(y, canvas.height), size, size);
     const sum = [0, 0, 0];
     for (let i = 0; i < data.length; i += 4) {
       sum[0] += data[i];
@@ -227,7 +300,7 @@ if (colourTool) {
     const count = data.length / 4;
     const hex = sum.map((channel) => Math.round(channel / count).toString(16).padStart(2, '0')).join('').toUpperCase();
 
-    // A drop of the sampled colour where the tap landed, then down to the tool.
+    // A drop of the sampled colour where the tap landed.
     const drop = document.createElement('span');
     drop.className = 'sample-drop';
     drop.style.left = `${event.clientX - bounds.left}px`;
@@ -236,7 +309,7 @@ if (colourTool) {
     frame.append(drop);
     setTimeout(() => drop.remove(), 1400);
 
-    chooseColour(hex, 'Sampled from the photo');
+    chooseColour(hex, 'Sampled from the photo', true);
 
     // The page stays where it is: the hint becomes the colour taken and a link down to its paints.
     frame.querySelector('[data-sample-hint]').hidden = true;

@@ -38,9 +38,11 @@
   </head>
 
   <body class="font-sans bg-paper text-ink antialiased">
-    <span include-html="/includes/header.html"></span>
+    <span include-html="/includes/header.html"><noscript>
+      <nav class="no-script"><a href="/">Painting Desk</a> · <a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a> · <a href="/press">Press</a> · <a href="https://apps.apple.com/app/painting-desk-mini-tracker/id6818069473">App Store</a></nav>
+    </noscript></span>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-24">
+    <main id="main" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-24">
   <!-- Hero -->
   <section class="grid grid-cols-1 md:grid-cols-[1.4fr_0.6fr] gap-12 items-center mb-20 md:mb-24">
     <div>
@@ -48,7 +50,7 @@
       <h1 class="font-serif text-6xl md:text-7xl leading-[0.95] tracking-tight title-rule mb-6">Press kit</h1>
       <p class="text-lg md:text-xl text-muted max-w-xl mb-8">Facts, copy, screenshots and artwork for writing about Painting Desk. Use anything on this page in your coverage of the app.</p>
       <div class="flex flex-wrap gap-3">
-        <a href="/press-kit/painting-desk-press-kit.zip" download class="btn-primary">Download everything <span class="font-normal opacity-80">ZIP, 17 MB</span></a>
+        <a href="/press-kit/painting-desk-press-kit.zip" download class="btn-secondary">Download everything <span class="font-normal text-muted">ZIP, 17 MB</span></a>
         <a href="mailto:press@paintingdesk.app" class="btn-secondary">press@paintingdesk.app</a>
       </div>
     </div>
@@ -58,19 +60,20 @@
   <!-- Fact sheet and key features -->
   <section id="facts" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-20 md:mb-24">
     <div>
-      <p class="eyebrow mb-3">Fact sheet</p>
+      <h2 class="eyebrow mb-3">Fact sheet</h2>
       <div class="border-t border-ink">
         <div class="value-row"><span class="text-muted">Developer</span><span class="text-right">Benjamin Briggs</span></div>
         <div class="value-row"><span class="text-muted">Platforms</span><span class="text-right">iPhone, iPad, Mac and Apple Vision Pro</span></div>
         <div class="value-row"><span class="text-muted">Requires</span><span class="text-right">iOS 27, iPadOS 27, macOS 27 or visionOS 27</span></div>
         <div class="value-row"><span class="text-muted">Availability</span><span class="text-right"><span data-beta="Public beta on TestFlight; App Store launch to come">On the App Store</span></span></div>
+        <div class="value-row"><span class="text-muted">Price</span><span class="text-right">Free; optional tips unlock nothing</span></div>
         <div class="value-row"><span class="text-muted">Languages</span><span class="text-right">English</span></div>
         <div class="value-row"><span class="text-muted">Website</span><span class="text-right"><a href="https://paintingdesk.app" class="text-link">paintingdesk.app</a></span></div>
         <div class="value-row"><span class="text-muted">Press</span><span class="text-right"><a href="mailto:press@paintingdesk.app" class="text-link">press@paintingdesk.app</a></span></div>
       </div>
     </div>
     <div>
-      <p class="eyebrow mb-3">Key features</p>
+      <h2 class="eyebrow mb-3">Key features</h2>
       <div class="border-t border-ink pt-5">
         <ul class="dash-list space-y-2.5 text-muted">
           <li><strong class="font-semibold">The shelf and the desk.</strong> Every kit on the shelf by stage; the few being painted on the desk, counting their days.</li>
@@ -95,7 +98,7 @@
     <div class="space-y-5">
       <article class="card p-6 md:p-8">
         <div class="flex items-center justify-between gap-4 mb-4">
-          <p class="eyebrow">One line</p>
+          <h3 class="eyebrow">One line</h3>
           <button type="button" class="btn-secondary btn-sm" data-copy="description-short">Copy</button>
         </div>
         <div id="description-short" class="text-lg leading-relaxed">
@@ -104,7 +107,7 @@
       </article>
       <article class="card p-6 md:p-8">
         <div class="flex items-center justify-between gap-4 mb-4">
-          <p class="eyebrow">One paragraph</p>
+          <h3 class="eyebrow">One paragraph</h3>
           <button type="button" class="btn-secondary btn-sm" data-copy="description-medium">Copy</button>
         </div>
         <div id="description-medium" class="text-lg leading-relaxed">
@@ -113,12 +116,12 @@
       </article>
       <article class="card p-6 md:p-8">
         <div class="flex items-center justify-between gap-4 mb-4">
-          <p class="eyebrow">Full description</p>
+          <h3 class="eyebrow">Full description</h3>
           <button type="button" class="btn-secondary btn-sm" data-copy="description-long">Copy</button>
         </div>
         <div id="description-long" class="leading-relaxed space-y-4">
             <p>Painting Desk is a tracker for miniature painters, built for iPhone, iPad, Mac and Apple Vision Pro.</p>
-            <p>Every model a painter owns goes on the shelf: the backlog, the pile of shame, all of it, sorted by stage from Sprue to Done. The few they're painting now go on the desk, where each kit counts the days it has sat there. A kit moves to its next stage in two taps, and Painting Desk offers to take a photo on the way, stamped with that stage. Finished kits land on the Showcase with their best photos.</p>
+            <p>Every model a painter owns goes on the shelf: the backlog, the pile of shame, all of it, sorted by stage from Sprue to Done. The few they're painting now go on the desk, where each kit counts the days it has sat there. A kit moves to its next stage in two taps, and Painting Desk offers to take a photo first, stamped with the stage it is leaving. Finished kits land on the Showcase with their best photos.</p>
             <p>The paint rack holds every pot they own, from a catalogue of over 4,700 paints across ten brands. Paints go on by ticking them off brand by brand, by searching, from a spreadsheet, or on iPhone and iPad by scanning the pots with the camera. Each pot shows how much is left, and Painting Desk says when the last one is running low.</p>
             <p>The colour tools start from a paint or a colour picked from a photo. Ramps shift in hue as well as lightness, cooler in the shadows and warmer in the highlights, and every step, harmony and substitute is a real paint, with how close it is and the nearest pot already on the rack. Recipes keep the colours, mixes and notes that worked, show which paints are missing before a session starts, and keep the version a finished kit was painted with.</p>
             <p>An optional painting clock times sessions at the desk and runs as a Live Activity; any session can be changed afterwards, or added by hand. Stats come free from the dates each kit changed stage: models finished each month, days in each stage, and the kit that has stalled longest.</p>
@@ -139,14 +142,14 @@
             <span class="font-serif text-4xl leading-none text-accent w-6 flex-none">1</span>
             <div>
               <h3 class="font-serif text-[1.6rem] leading-none mb-2">Add a kit</h3>
-              <p class="text-muted leading-relaxed">On the <strong class="text-ink">Desk</strong>, tap + and give it a name. <strong class="text-ink">Add 1 to Sprue</strong> puts it on the shelf; open the shelf and choose <strong class="text-ink">Put on the desk</strong>.</p>
+              <p class="text-muted leading-relaxed">On the <strong class="text-ink">Desk</strong>, tap + and give it a name. <strong class="text-ink">Add to Sprue</strong> puts it on the shelf; open the shelf, touch and hold the kit and choose <strong class="text-ink">Put on the desk</strong>.</p>
             </div>
           </li>
           <li class="card p-5 md:p-6 flex gap-5">
             <span class="font-serif text-4xl leading-none text-accent w-6 flex-none">2</span>
             <div>
               <h3 class="font-serif text-[1.6rem] leading-none mb-2">Move it on a stage</h3>
-              <p class="text-muted leading-relaxed">Open the kit and move its stage from Sprue to Built. Painting Desk asks “Photo before you move on?”, and the photo is stamped Built.</p>
+              <p class="text-muted leading-relaxed">Open the kit and move its stage from Sprue to Built. Painting Desk asks “Photo before you move on?”, and the photo is stamped Sprue, the stage the kit is leaving.</p>
             </div>
           </li>
           <li class="card p-5 md:p-6 flex gap-5">
@@ -160,14 +163,14 @@
             <span class="font-serif text-4xl leading-none text-accent w-6 flex-none">4</span>
             <div>
               <h3 class="font-serif text-[1.6rem] leading-none mb-2">Build a ramp</h3>
-              <p class="text-muted leading-relaxed">Open any paint and choose <strong class="text-ink">Open in Studio</strong>. Switch between Ramp, the harmonies and Substitutes, and drag Hue shift to zero to see what it does.</p>
+              <p class="text-muted leading-relaxed">Open any paint and choose <strong class="text-ink">Open in Studio</strong>. Switch between Ramp, the harmonies and Substitutes, then open <strong class="text-ink">Shift</strong> and drag Hue to zero to see what it does.</p>
             </div>
           </li>
           <li class="card p-5 md:p-6 flex gap-5">
             <span class="font-serif text-4xl leading-none text-accent w-6 flex-none">5</span>
             <div>
               <h3 class="font-serif text-[1.6rem] leading-none mb-2">Paint, then finish</h3>
-              <p class="text-muted leading-relaxed">On a kit, tap the timer to start painting; the clock runs as a Live Activity. When the kit is done, <strong class="text-ink">Finish model</strong> on the clock moves it to Done, and it lands on the Showcase.</p>
+              <p class="text-muted leading-relaxed">On a kit, tap the timer to start painting; the clock runs as a Live Activity. <strong class="text-ink">Next stage</strong> on the clock takes the kit as far as In Progress; from there <strong class="text-ink">Finish model</strong> moves it to Done, and it lands on the Showcase.</p>
             </div>
           </li>
       </ol>
@@ -190,7 +193,7 @@
     <h2 class="font-serif text-5xl md:text-6xl leading-[1] mb-3">Screenshots and artwork</h2>
     <p class="text-lg text-muted mb-10 max-w-2xl">Select an image to download it at full size, or get them all in the <a href="/press-kit/painting-desk-press-kit.zip" download class="text-link">zip</a>.</p>
 
-    <p class="eyebrow mb-4">App icon and photography</p>
+    <h3 class="eyebrow mb-4">App icon and photography</h3>
     <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-14">
       <a href="/press-kit/painting-desk-icon.png" download class="card p-6 md:p-8 flex flex-col items-center justify-center transition hover:border-plinth">
         <img src="/press-kit/thumbs/painting-desk-icon.png" alt="Painting Desk app icon" width="384" height="384" loading="lazy" class="w-full max-w-[11rem] mb-5">
@@ -209,7 +212,7 @@
       </a>
     </div>
 
-    <p class="eyebrow mb-4">iPhone <span class="normal-case tracking-normal font-normal">· 1320 × 2868</span></p>
+    <h3 class="eyebrow mb-4">iPhone <span class="normal-case tracking-normal font-normal">· 1320 × 2868</span></h3>
     <div class="grid grid-cols-4 md:grid-cols-8 gap-3 md:gap-4 mb-14">
         <a href="/press-kit/iphone/01-showcase.png" download class="group">
           <img src="/press-kit/thumbs/iphone-01-showcase.jpg" alt="The Showcase, finished kits with their photos" width="480" height="1043" loading="lazy" class="w-full rounded-[10px] border border-border transition group-hover:-translate-y-1">
@@ -245,7 +248,7 @@
         </a>
     </div>
 
-    <p class="eyebrow mb-4">iPad <span class="normal-case tracking-normal font-normal">· 2064 × 2752</span></p>
+    <h3 class="eyebrow mb-4">iPad <span class="normal-case tracking-normal font-normal">· 2064 × 2752</span></h3>
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
         <a href="/press-kit/ipad/01-showcase.png" download class="group">
           <img src="/press-kit/thumbs/ipad-01-showcase.jpg" alt="The Showcase on iPad" width="720" height="960" loading="lazy" class="w-full rounded-[10px] border border-border transition group-hover:-translate-y-1">
@@ -299,16 +302,31 @@
 
     <script src="/js/includes.js"></script>
     <script src="/js/app-store.js"></script>
+    <p class="sr-only" role="status" data-copy-status></p>
     <script>
-      // Copy buttons: data-copy holds the id of the element whose paragraphs are copied.
+      // Copy buttons: data-copy holds the id of the element whose paragraphs are copied. If the browser refuses, the
+      // text is selected instead, ready to copy by hand. Either way a screen reader is told.
+      const copyStatus = document.querySelector('[data-copy-status]');
       document.querySelectorAll('[data-copy]').forEach((button) => {
         button.addEventListener('click', async () => {
-          const text = Array.from(document.getElementById(button.dataset.copy).querySelectorAll('p'))
+          const source = document.getElementById(button.dataset.copy);
+          const text = Array.from(source.querySelectorAll('p'))
             .map((paragraph) => paragraph.textContent.replace(/\s+/g, ' ').trim())
             .join('\n\n');
-          await navigator.clipboard.writeText(text);
-          button.textContent = 'Copied';
-          setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+          let outcome = 'Copied';
+          try {
+            await navigator.clipboard.writeText(text);
+            copyStatus.textContent = 'Copied.';
+          } catch {
+            window.getSelection().selectAllChildren(source);
+            outcome = 'Selected';
+            copyStatus.textContent = 'The text couldn\'t be copied, so it is selected for you to copy.';
+          }
+          button.textContent = outcome;
+          setTimeout(() => {
+            button.textContent = 'Copy';
+            copyStatus.textContent = '';
+          }, 2000);
         });
       });
     </script>
